@@ -1,0 +1,26 @@
+{% extends "layouts/base.html" %}
+{% from "macros/forms.html" import render_field, render_select %}
+
+{% block title %}{{ title }} - Inventario Tienda{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="panel form-panel">
+  <div class="alert alert-soft mb-4">
+    <i class="bi bi-shield-check"></i>
+    El rol administrador tiene acceso total. El rol empleado puede consultar productos y registrar movimientos, pero no administrar productos, usuarios ni reportes.
+  </div>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="row">
+      <div class="col-md-5">{{ render_field(form.username, "Ej: empleado1") }}</div>
+      <div class="col-md-4">{{ render_field(form.password, "Dejar vacia para conservar") }}</div>
+      <div class="col-md-3">{{ render_select(form.rol) }}</div>
+    </div>
+    <div class="d-flex justify-content-end gap-2">
+      <a class="btn btn-outline-brown" href="{{ url_for('users.index') }}">Cancelar</a>
+      {{ form.submit(class="btn btn-primary-custom") }}
+    </div>
+  </form>
+</div>
+{% endblock %}

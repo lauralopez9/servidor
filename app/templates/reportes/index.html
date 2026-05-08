@@ -1,0 +1,107 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Reportes - Inventario Tienda{% endblock %}
+{% block page_title %}Reportes basicos{% endblock %}
+
+{% block content %}
+<section class="row g-4">
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow">Control</p>
+          <h2>Productos con menor stock</h2>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table modern-table align-middle">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Categoria</th>
+              <th>Stock</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for product in low_stock_products %}
+              <tr>
+                <td>{{ product.nombre }}</td>
+                <td>{{ product.categoria.nombre }}</td>
+                <td><span class="badge text-bg-{{ product.estado_badge }}">{{ product.stock }}</span></td>
+              </tr>
+            {% else %}
+              <tr><td colspan="3" class="text-center text-muted py-4">Sin productos.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow">Rotacion</p>
+          <h2>Productos mas movidos</h2>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table modern-table align-middle">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Total movido</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in most_moved_products %}
+              <tr>
+                <td>{{ item.nombre }}</td>
+                <td>{{ item.total }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="2" class="text-center text-muted py-4">Sin movimientos.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel mt-4">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Auditoria</p>
+      <h2>Historial reciente</h2>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table modern-table align-middle">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Tipo</th>
+          <th>Cantidad</th>
+          <th>Observacion</th>
+          <th>Fecha</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for movement in movement_history %}
+          <tr>
+            <td>{{ movement.producto.nombre }}</td>
+            <td><span class="badge text-bg-{{ movement.tipo_badge }}">{{ movement.tipo_movimiento|title }}</span></td>
+            <td>{{ movement.cantidad }}</td>
+            <td>{{ movement.observacion or "Sin observacion" }}</td>
+            <td>{{ movement.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-4">Sin historial disponible.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

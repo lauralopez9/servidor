@@ -1,0 +1,63 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Movimientos - Inventario Tienda{% endblock %}
+{% block page_title %}Movimientos de inventario{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Entradas y salidas</p>
+      <h2>Historial de movimientos</h2>
+    </div>
+    <a href="{{ url_for('movements.create') }}" class="btn btn-primary-custom">
+      <i class="bi bi-plus-circle"></i> Registrar
+    </a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table modern-table align-middle">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Tipo</th>
+          <th>Cantidad</th>
+          <th>Observacion</th>
+          <th>Fecha</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for movement in movements.items %}
+          <tr>
+            <td>{{ movement.producto.nombre }}</td>
+            <td><span class="badge text-bg-{{ movement.tipo_badge }}">{{ movement.tipo_movimiento|title }}</span></td>
+            <td>{{ movement.cantidad }}</td>
+            <td>{{ movement.observacion or "Sin observacion" }}</td>
+            <td>{{ movement.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="5" class="text-center text-muted py-4">No hay movimientos registrados.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if movements.pages > 1 %}
+    <nav aria-label="Paginacion de movimientos">
+      <ul class="pagination justify-content-end mb-0">
+        {% for page in movements.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+          {% if page %}
+            <li class="page-item {% if page == movements.page %}active{% endif %}">
+              <a class="page-link" href="{{ url_for('movements.index', page=page) }}">{{ page }}</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}

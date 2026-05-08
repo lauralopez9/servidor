@@ -1,0 +1,89 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Productos - Inventario Tienda{% endblock %}
+{% block page_title %}Productos{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-header flex-wrap gap-3">
+    <div>
+      <p class="eyebrow">Catalogo</p>
+      <h2>Listado de productos</h2>
+    </div>
+    <div class="d-flex gap-2 ms-auto">
+      <form class="search-form" method="get">
+        <input class="form-control" type="search" name="q" value="{{ query_text }}" placeholder="Buscar producto...">
+      </form>
+      {% if current_user.is_admin %}
+        <a href="{{ url_for('products.create') }}" class="btn btn-primary-custom">
+          <i class="bi bi-plus-circle"></i> Nuevo
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table modern-table align-middle">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Categoria</th>
+          <th>Stock</th>
+          <th>Precio</th>
+          <th>Estado</th>
+          {% if current_user.is_admin %}
+            <th class="text-end">Acciones</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for product in products.items %}
+          <tr>
+            <td>
+              <strong>{{ product.nombre }}</strong>
+              <small class="d-block text-muted">{{ product.proveedor or "Sin proveedor" }}</small>
+            </td>
+            <td>{{ product.categoria.nombre }}</td>
+            <td>{{ product.stock }}</td>
+            <td>${{ "%.2f"|format(product.precio) }}</td>
+            <td><span class="badge text-bg-{{ product.estado_badge }}">{{ product.estado }}</span></td>
+            {% if current_user.is_admin %}
+              <td class="text-end">
+                <a class="btn btn-sm btn-outline-brown" href="{{ url_for('products.edit', product_id=product.id) }}">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <form class="d-inline delete-form" method="post" action="{{ url_for('products.delete', product_id=product.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm btn-outline-danger" type="submit">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </td>
+            {% endif %}
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="{{ 6 if current_user.is_admin else 5 }}" class="text-center text-muted py-4">No hay productos registrados.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if products.pages > 1 %}
+    <nav aria-label="Paginacion de productos">
+      <ul class="pagination justify-content-end mb-0">
+        {% for page in products.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+          {% if page %}
+            <li class="page-item {% if page == products.page %}active{% endif %}">
+              <a class="page-link" href="{{ url_for('products.index', page=page, q=query_text) }}">{{ page }}</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}

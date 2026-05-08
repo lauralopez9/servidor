@@ -1,0 +1,61 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Usuarios - Inventario Tienda{% endblock %}
+{% block page_title %}Gestion de usuarios{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Administracion</p>
+      <h2>Usuarios del sistema</h2>
+    </div>
+    <a href="{{ url_for('users.create') }}" class="btn btn-primary-custom">
+      <i class="bi bi-person-plus"></i> Nuevo usuario
+    </a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table modern-table align-middle">
+      <thead>
+        <tr>
+          <th>Usuario</th>
+          <th>Rol</th>
+          <th>Fecha de creacion</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+          <tr>
+            <td><strong>{{ user.username }}</strong></td>
+            <td>
+              <span class="badge text-bg-{{ 'primary' if user.is_admin else 'secondary' }}">
+                {{ user.rol|title }}
+              </span>
+            </td>
+            <td>{{ user.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-brown" href="{{ url_for('users.edit', user_id=user.id) }}">
+                <i class="bi bi-pencil"></i>
+              </a>
+              {% if user.id != current_user.id %}
+                <form class="d-inline delete-form" method="post" action="{{ url_for('users.delete', user_id=user.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm btn-outline-danger" type="submit">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="4" class="text-center text-muted py-4">No hay usuarios registrados.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

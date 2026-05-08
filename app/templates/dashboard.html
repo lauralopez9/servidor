@@ -1,0 +1,113 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Dashboard - Inventario Tienda{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="metric-card">
+      <div class="metric-icon bg-soft-orange"><i class="bi bi-boxes"></i></div>
+      <span>Total productos</span>
+      <strong>{{ stats.total_products }}</strong>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="metric-card">
+      <div class="metric-icon bg-soft-danger"><i class="bi bi-exclamation-octagon"></i></div>
+      <span>Agotados</span>
+      <strong>{{ stats.out_of_stock }}</strong>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="metric-card">
+      <div class="metric-icon bg-soft-warning"><i class="bi bi-arrow-down-circle"></i></div>
+      <span>Stock bajo</span>
+      <strong>{{ stats.low_stock }}</strong>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="metric-card">
+      <div class="metric-icon bg-soft-brown"><i class="bi bi-clipboard-data"></i></div>
+      {% if current_user.is_admin %}
+        <span>Usuarios</span>
+        <strong>{{ stats.total_users }}</strong>
+      {% else %}
+        <span>Unidades en inventario</span>
+        <strong>{{ stats.total_inventory }}</strong>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="row g-4">
+  <div class="col-lg-8">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow">Actividad reciente</p>
+          <h2>Ultimos movimientos</h2>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('movements.create') }}" class="btn btn-primary-custom btn-sm">
+            <i class="bi bi-plus-circle"></i> Nuevo movimiento
+          </a>
+          {% if current_user.is_admin %}
+            <a href="{{ url_for('reports.index') }}" class="btn btn-outline-brown btn-sm">
+              <i class="bi bi-bar-chart-line"></i> Reportes
+            </a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table modern-table align-middle">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Tipo</th>
+              <th>Cantidad</th>
+              <th>Fecha</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for movement in stats.recent_movements %}
+              <tr>
+                <td>{{ movement.producto.nombre }}</td>
+                <td><span class="badge text-bg-{{ movement.tipo_badge }}">{{ movement.tipo_movimiento|title }}</span></td>
+                <td>{{ movement.cantidad }}</td>
+                <td>{{ movement.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="4" class="text-center text-muted py-4">Aun no hay movimientos registrados.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="panel alert-panel">
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow">Atencion</p>
+          <h2>Alertas de stock</h2>
+        </div>
+      </div>
+      {% for product in stock_alerts %}
+        <div class="stock-alert">
+          <div>
+            <strong>{{ product.nombre }}</strong>
+            <span>{{ product.categoria.nombre }}</span>
+          </div>
+          <span class="badge text-bg-{{ product.estado_badge }}">{{ product.stock }}</span>
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">No hay productos agotados o con stock bajo.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
